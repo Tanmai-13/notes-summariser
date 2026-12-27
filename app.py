@@ -13,22 +13,22 @@ if st.button("Summarise"):
         st.warning("Please paste some notes first.")
     else:
         try:
-            client = genai.Client(api_key=st.secrets["GEMINI_API_KEY"])
+            api_key = st.secrets["GEMINI_API_KEY"]
+            client = genai.Client(api_key=api_key)
 
             response = client.models.generate_content(
                 model="gemini-2.5-flash",
                 contents=(
                     "Summarise the following study notes in exactly five simple "
-                    "bullet points. Use only the information in the supplied text. "
-                    "If a detail is missing, do not invent it.\n\n" + notes
+                    "bullet points. Use only the supplied text. Do not invent details.\n\n"
+                    + notes
                 ),
             )
 
             st.subheader("Summary")
             st.markdown(response.text or "No summary was returned.")
             st.caption("AI-generated summary. Please verify important information.")
-        except Exception:
-            st.error(
-                "The summary could not be generated. Check that GEMINI_API_KEY "
-                "is correctly added in Streamlit Secrets and try again."
-            )
+
+        except Exception as e:
+            st.error(f"Error: {type(e).__name__}")
+            st.code(str(e))
